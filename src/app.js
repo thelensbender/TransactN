@@ -11,13 +11,13 @@ const app = express();
 // Express middleware for parsing json
 app.use(express.json())
 app.use(apiKey);
-app.use(errorHandler);
 
 // Route
 app.use("/accounts", accountRoutes);
 app.use("/transfers", transferRoutes);
 
 
+app.use(errorHandler);
 
 // Confirms the server is running
 app.get("/health", (req, res)=> {
