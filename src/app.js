@@ -3,6 +3,7 @@ import express from 'express';
 import { apiKey } from './middleware/apiKey.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import {default as accountRoutes} from './routes/accounts.js';
+import {default as transferRoutes} from './routes/transfers.js';
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(errorHandler);
 
 // Route
 app.use("/accounts", accountRoutes);
+app.use("/transfers", transferRoutes);
 
 
 
