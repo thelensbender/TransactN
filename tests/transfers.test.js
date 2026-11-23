@@ -3,6 +3,7 @@ import request from "supertest";
 import app from "../src/app.js";
 import config from "../src/config.js";
 import { pool } from "../src/db.js";
+import { createAccount, send, balanceOf } from "./helpers.js";
 
 beforeEach(async () => {
   await pool.query(
@@ -14,27 +15,6 @@ afterAll(async () => {
   await pool.end();
 });
 
-async function createAccount(owner, type) {
-  const res = await request(app)
-    .post("/accounts")
-    .set("x-api-key", config.API_KEY)
-    .send({ owner, type });
-  return Number(res.body.id);
-}
-
-function send(from, to, amount) {
-  return request(app)
-    .post("/transfers")
-    .set("x-api-key", config.API_KEY)
-    .send({ fromAccountId: from, toAccountId: to, amount });
-}
-
-async function balanceOf(id) {
-  const res = await request(app)
-    .get(`/accounts/${id}`)
-    .set("x-api-key", config.API_KEY);
-  return Number(res.body.balance);
-}
 
 test("funds a user from a system account", async () => {
   const system = await createAccount("paystack_clearing", "system");
