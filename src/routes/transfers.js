@@ -12,6 +12,7 @@ const transferSchema = z.object({
 });
 
 router.post("/", async (req, res, next) => {
+  console.log("route", Date.now() % 100000)
   const transferDetails = transferSchema.safeParse(req.body);
   if (!transferDetails.success) {
     const error = {

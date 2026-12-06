@@ -3,7 +3,7 @@ import { withEveryTransaction } from "../db.js";
 export async function transfer(fromId, toId, amount, description) {
   return withEveryTransaction(async (client) => {
     const idResult = await client.query(
-      `SELECT * FROM accounts WHERE id = ANY($1)`,
+      `SELECT * FROM accounts WHERE id = ANY($1) ORDER BY id FOR UPDATE`,
       [[fromId, toId]],
     );
 
@@ -13,7 +13,7 @@ export async function transfer(fromId, toId, amount, description) {
 
     const sender = idResult.rows.find((row) => Number(row.id) === fromId);
     const receiver = idResult.rows.find((row) => Number(row.id) === toId);
-
+    console.log("read", Date.now() % 100000, "balance:", sender.balance);
     // Compare currency
     if (sender.currency !== receiver.currency) {
       throw {
@@ -31,6 +31,7 @@ export async function transfer(fromId, toId, amount, description) {
         message: "Account balance is lower than amount to transfer",
       };
     }
+    await client.query("SELECT pg_sleep(0.05)");
 
     // Insert transaction to table
     const txResult = await client.query(
