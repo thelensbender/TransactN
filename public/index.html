@@ -214,6 +214,16 @@
 
       <p id="msg" class="msg" role="status"></p>
 
+      <section class="box" style="margin-bottom: 20px">
+        <h2>Create account</h2>
+        <form id="cf" class="bar" style="border: 0; padding: 0; margin: 0">
+          <div class="f">
+            <label for="oname">Owner name</label><input id="oname" required />
+          </div>
+          <button>Create account</button>
+        </form>
+      </section>
+
       <section class="balance">
         <span id="owner">No account loaded</span>
         <strong id="bal">₦0.00</strong>
@@ -416,6 +426,28 @@
             "Payment page opened in a new tab. After you pay, press Load account to see the new balance.",
             "ok",
           );
+        } catch (e) {
+          say(e.message, "err");
+        }
+        btn.disabled = false;
+      };
+      $("cf").onsubmit = async (ev) => {
+        ev.preventDefault();
+        const btn = ev.submitter;
+        btn.disabled = true;
+        try {
+          const acc = await api("/accounts", {
+            method: "POST",
+            body: JSON.stringify({
+              owner: $("oname").value.trim(),
+              type: "user",
+              currency: "NGN",
+            }),
+          });
+          $("acct").value = acc.id;
+          $("oname").value = "";
+          await loadAccount();
+          say(`Account ${acc.id} created.`, "ok");
         } catch (e) {
           say(e.message, "err");
         }
