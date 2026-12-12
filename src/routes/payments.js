@@ -63,7 +63,7 @@ router.post("/webhook", async (req, res, next) => {
 
     // 4. Credit the account
     const fundingRes = await pool.query(
-      `SELECT id FROM accounts WHERE type <> 'user' ORDER BY id LIMIT 1`,
+      `SELECT id FROM accounts WHERE owner = 'paystack_clearing'`,
     );
     const fundingId = Number(fundingRes.rows[0].id);
 

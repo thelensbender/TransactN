@@ -20,3 +20,16 @@ I have never used SQL and starting to learn SQL from the basics while working on
 ## Testing
 
 Writing the test code was a brain squeezing for me. Especially when this is my first time using SQL.
+
+## Row locking on transfers
+
+Every transfer read both account balances with `SELECT ... FOR UPDATE`, so two transfers on the same account can not read the same old balance and overspend it. Accounts are locked in `ORDER BY id`, so two transfers going in opposite directions cannot deadlock.
+
+## Paystack top-ups
+
+- A payment row is saved as `pending` before Paystack is called, so the webhook can find it later.
+- Money is credited only when the webhook arrives, never on the user's redirect. The webhook is the trusted signal.
+- Each webhook is checked with an HMAC-SHA512 signature using the secret key, so fake calls are rejected.
+- Paystack can send the same event more than once. The payment is claimed with `UPDATE ... WHERE status = 'pending'`, so only the first one credits the account (idempotency).
+- The webhook also checks that the paid amount matches the saved amount.
+- Money comes from the `paystack_clearing` system account, so every top-up is still a balanced debit and credit.
