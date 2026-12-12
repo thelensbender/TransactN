@@ -12,7 +12,6 @@ export const pool = new Pool({ connectionString: config.databaseUrl });
 
 export async function withEveryTransaction(func) {
   const client = await pool.connect();
-  console.log("got client", Date.now() % 100000);
   try {
     await client.query("BEGIN");
     const res = await func(client);

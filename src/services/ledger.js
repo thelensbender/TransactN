@@ -13,7 +13,6 @@ export async function transfer(fromId, toId, amount, description) {
 
     const sender = idResult.rows.find((row) => Number(row.id) === fromId);
     const receiver = idResult.rows.find((row) => Number(row.id) === toId);
-    console.log("read", Date.now() % 100000, "balance:", sender.balance);
     // Compare currency
     if (sender.currency !== receiver.currency) {
       throw {
