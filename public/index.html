@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TransactN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f2f5f2;
+        --card: #fff;
+        --ink: #13231b;
+        --muted: #5d6e64;
+        --line: #d5ddd7;
+        --green: #0b6e46;
+        --green-d: #08502f;
+        --red: #b0392b;
+        --focus: #e0a100;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.5 "Instrument Sans",
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 24px 16px 64px;
+      }
+      h1 {
+        font:
+          600 28px "Fraunces",
+          Georgia,
+          serif;
+        margin: 0;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0 0 12px;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      .top p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: end;
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 12px;
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      input {
+        width: 100%;
+        font: inherit;
+        padding: 9px 10px;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+      }
+      input:focus,
+      button:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 1px;
+      }
+      .f {
+        flex: 1 1 150px;
+      }
+      button {
+        font: inherit;
+        font-weight: 700;
+        padding: 10px 16px;
+        border: 0;
+        background: var(--green);
+        color: #fff;
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--green-d);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .balance {
+        background: var(--green-d);
+        color: #fff;
+        padding: 24px;
+        margin-bottom: 20px;
+      }
+      .balance span {
+        display: block;
+        opacity: 0.8;
+        font-size: 14px;
+      }
+      .balance strong {
+        font:
+          600 clamp(34px, 8vw, 56px) "Fraunces",
+          Georgia,
+          serif;
+        font-variant-numeric: tabular-nums;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+      @media (max-width: 700px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .box {
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 16px;
+      }
+      .box form {
+        display: grid;
+        gap: 10px;
+      }
+      .msg {
+        min-height: 24px;
+        margin: 0 0 16px;
+        font-weight: 500;
+      }
+      .msg.err {
+        color: var(--red);
+      }
+      .msg.ok {
+        color: var(--green);
+      }
+      .wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 9px 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      td.n,
+      th.n {
+        text-align: right;
+      }
+      .cr {
+        color: var(--green);
+      }
+      .dr {
+        color: var(--red);
+      }
+      .empty {
+        color: var(--muted);
+        padding: 12px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <h1>TransactN</h1>
+        <p>Double-entry ledger with Paystack top-ups (test mode)</p>
+      </div>
+
+      <div class="bar">
+        <div class="f">
+          <label for="key">API key</label
+          ><input id="key" type="password" autocomplete="off" />
+        </div>
+        <div class="f">
+          <label for="acct">Account ID</label
+          ><input id="acct" inputmode="numeric" value="1" />
+        </div>
+        <button id="load">Load account</button>
+      </div>
+
+      <p id="msg" class="msg" role="status"></p>
+
+      <section class="balance">
+        <span id="owner">No account loaded</span>
+        <strong id="bal">₦0.00</strong>
+      </section>
+
+      <div class="grid">
+        <section class="box">
+          <h2>Send money</h2>
+          <form id="tf">
+            <div>
+              <label for="to">To account ID</label
+              ><input id="to" inputmode="numeric" required />
+            </div>
+            <div>
+              <label for="tamt">Amount (₦)</label
+              ><input id="tamt" inputmode="decimal" required />
+            </div>
+            <div>
+              <label for="tdesc">Note</label
+              ><input id="tdesc" value="Transfer" />
+            </div>
+            <button>Send</button>
+          </form>
+        </section>
+        <section class="box">
+          <h2>Add money with Paystack</h2>
+          <form id="pf">
+            <div>
+              <label for="email">Email</label
+              ><input id="email" type="email" required />
+            </div>
+            <div>
+              <label for="pamt">Amount (₦)</label
+              ><input id="pamt" inputmode="decimal" required />
+            </div>
+            <button>Pay with Paystack</button>
+          </form>
+        </section>
+      </div>
+
+      <section class="box">
+        <h2>Statement</h2>
+        <div class="wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th class="n">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="empty" class="empty">Load an account to see its entries.</p>
+      </section>
+    </main>
+
+    <script>
+      // ---- Edit these if your routes or header names are different ----
+      const API_KEY_HEADER = "x-api-key";
+      const ROUTES = {
+        account: (id) => `/accounts/${id}`,
+        statement: (id) => `/accounts/${id}/statement`,
+        transfer: "/transfers",
+        initPay: "/payments/initialize",
+      };
+      // -----------------------------------------------------------------
+
+      const $ = (id) => document.getElementById(id);
+      const naira = (kobo) =>
+        "₦" +
+        (Number(kobo) / 100).toLocaleString("en-NG", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      const toKobo = (v) => Math.round(parseFloat(v) * 100);
+
+      function say(text, kind) {
+        const m = $("msg");
+        m.textContent = text || "";
+        m.className = "msg" + (kind ? " " + kind : "");
+      }
+
+      async function api(path, options = {}) {
+        const res = await fetch(path, {
+          ...options,
+          headers: {
+            "Content-Type": "application/json",
+            [API_KEY_HEADER]: $("key").value.trim(),
+          },
+        });
+        let data = null;
+        try {
+          data = await res.json();
+        } catch (e) {}
+        if (!res.ok) {
+          const reason =
+            (data && (data.message || data.error)) || "Request failed";
+          throw new Error(`${reason} (${res.status})`);
+        }
+        return data;
+      }
+
+      async function loadAccount() {
+        const id = $("acct").value.trim();
+        if (!id) return say("Enter an account ID.", "err");
+        say("Loading…");
+        try {
+          const a = await api(ROUTES.account(id));
+          const acc = a.account || a;
+          $("owner").textContent = acc.owner
+            ? `Account ${acc.id} · ${acc.owner}`
+            : `Account ${id}`;
+          $("bal").textContent = naira(acc.balance);
+          await loadStatement(id);
+          say("");
+        } catch (e) {
+          say(e.message, "err");
+        }
+      }
+
+      async function loadStatement(id) {
+        const d = await api(ROUTES.statement(id));
+        const list = Array.isArray(d)
+          ? d
+          : d.entries || d.items || d.data || [];
+        const body = $("rows");
+        body.replaceChildren();
+        $("empty").hidden = list.length > 0;
+        $("empty").textContent = "No entries yet. Add money or send some.";
+        for (const e of list) {
+          const tr = document.createElement("tr");
+          const when = e.created_at || e.createdAt;
+          const amt = Number(e.amount);
+          const cells = [
+            when
+              ? new Date(when).toLocaleString("en-NG", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })
+              : "",
+            e.description || "",
+            (amt > 0 ? "+" : "−") + naira(Math.abs(amt)),
+          ];
+          cells.forEach((text, i) => {
+            const td = document.createElement("td");
+            td.textContent = text;
+            if (i === 2) td.className = "n " + (amt > 0 ? "cr" : "dr");
+            tr.appendChild(td);
+          });
+          body.appendChild(tr);
+        }
+      }
+
+      $("load").onclick = loadAccount;
+
+      $("tf").onsubmit = async (ev) => {
+        ev.preventDefault();
+        const btn = ev.submitter;
+        btn.disabled = true;
+        try {
+          const amount = toKobo($("tamt").value);
+          if (!(amount > 0)) throw new Error("Enter an amount above zero.");
+          await api(ROUTES.transfer, {
+            method: "POST",
+            body: JSON.stringify({
+              fromAccountId: Number($("acct").value),
+              toAccountId: Number($("to").value),
+              amount,
+              description: $("tdesc").value || "Transfer",
+            }),
+          });
+          say("Transfer sent.", "ok");
+          await loadAccount();
+          say("Transfer sent.", "ok");
+        } catch (e) {
+          say(e.message, "err");
+        }
+        btn.disabled = false;
+      };
+
+      $("pf").onsubmit = async (ev) => {
+        ev.preventDefault();
+        const btn = ev.submitter;
+        btn.disabled = true;
+        try {
+          const amount = toKobo($("pamt").value);
+          if (!(amount > 0)) throw new Error("Enter an amount above zero.");
+          const d = await api(ROUTES.initPay, {
+            method: "POST",
+            body: JSON.stringify({
+              accountId: Number($("acct").value),
+              email: $("email").value,
+              amount,
+            }),
+          });
+          window.open(d.authorization_url, "_blank");
+          say(
+            "Payment page opened in a new tab. After you pay, press Load account to see the new balance.",
+            "ok",
+          );
+        } catch (e) {
+          say(e.message, "err");
+        }
+        btn.disabled = false;
+      };
+    </script>
+  </body>
+</html>

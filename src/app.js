@@ -11,6 +11,8 @@ const app = express();
 // Middleware
 // Express middleware for parsing json
 app.use(express.json({ verify: (req, res, buf) => { req.rawBody = buf; } }));
+app.use(express.static("public"));
+
 // API key check for everything except the Paystack webhook
 app.use((req, res, next) => {
   if (req.path === "/payments/webhook") return next();
